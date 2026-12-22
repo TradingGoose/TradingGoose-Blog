@@ -1,7 +1,7 @@
 ---
-title: "From Signal to Paper Trade: Inside a TradingGoose Studio Workflow"
-description: "See how TradingGoose Studio connects a chart signal, portfolio context, AI analysis, human review and a paper-trade path on one visual workflow."
-date: "2026-12-17"
+title: "From Signal to Paper Trade: Build an AI Trading Workflow in TradingGoose"
+description: "Build an AI trading workflow in TradingGoose that adds a holdings check and an AI review before you approve or decline a one-share paper trade."
+date: "2026-12-22"
 image: "studio-workflow-canvas.png"
 published: false
 tags:
@@ -15,56 +15,56 @@ authors:
     x: "BruzWJ"
 ---
 
-## A workspace for the moment after a signal
+## When the same signal appears again
 
-A marked moment appears on a chart, and a familiar question follows: what does it mean for the positions you hold, and what, if anything, should you do next?
+On 24 February 2026, TradingGoose Studio's daily Apple chart marked a second bullish signal in the same month. The shorter moving average crossed above the longer one on 3 February, and it crossed again on 24 February. If this second signal led to buying one Apple share on paper, would that be starting a position or adding to one? The answer depends on what the account already holds, something the chart cannot tell us.
 
-TradingGoose Studio is a workspace built around that question. It brings market and chart views together with visual AI workflows. Dashboard layouts let a person move between a market view and a saved process in the same place, so the chart that raised the question and the plan for handling it live in one workspace.
+That is the question we built a TradingGoose workflow around. Instead of reacting to every signal from scratch, we saved a plan that brings the signal and paper portfolio into an AI review, pauses for a person to decide, and can propose a one-share paper order. Future signals can receive the same check once monitoring is set up.
 
-A visual workflow is exactly what it sounds like: a plan you can see. Connected stages show where information comes from, where it is examined, where a person makes a choice and what can follow. In the Workflow Editor, that plan sits on a canvas that can be read at a glance and explored stage by stage.
+![TradingGoose's daily AAPL chart selects 24 February 2026, with bullish-cross markers and two moving-average lines.](./market-signal-view.png)
 
-## The plan on the canvas
+*TradingGoose Studio's daily AAPL chart on 24 February 2026, with the earlier February crossing still visible.*
 
-The canvas makes that connection visible. In the configured illustration below, a signal from the indicator enters through an Indicator Monitor stage and picks up portfolio context. It then reaches Market Analyst, the AI stage arranged to prepare a review brief, before passing to Human Review.
+## Building the check into TradingGoose
 
-From Human Review, the canvas shows an Approval Gate and two routes. The first leads to a paper order and an Order Detail step for inspecting a submitted order. The second leads to Rejected - No Order, a stage that records a declining decision without placing an order. The parts of a decision fit together in view: the signal, the context, the analysis that prepares a person to review it, the person's choice and the path that follows.
+Once the question was clear, we built it in TradingGoose Studio's visual workflow editor. The canvas makes the habit visible. The indicator's signal and the paper portfolio feed Market Analyst for an AI brief, and Human Review holds the next step until a person decides.
 
-![TradingGoose Studio's visual workflow connects an indicator signal and portfolio context to AI analysis, human review, and separate order and decline paths.](./studio-workflow-canvas.png)
+We chose to watch the crossing that had just repeated. In Monitor, you choose the indicator to watch and the workflow that should receive its qualifying signal and market context. Saving a workflow does not start monitoring by itself. The saved Paper Trade EMA Cross indicator and this workflow are offered there as a pair for future qualifying signals.
 
-*The configured workflow on the TradingGoose Studio canvas. Human Review and both routes are visible together: one toward a paper order and its details, the other toward a recorded rejection.*
+We put the paper position ahead of Market Analyst because the same crossing can mean different things depending on what you hold. Market Analyst is set up to receive the signal and market context together with the portfolio view, so the brief can weigh the setup against your current exposure and limits. A second signal identical to the first might deserve a different answer if the first became a position.
 
-## From chart markers to a watched signal
+Then we placed Human Review before the proposed order. Only an approved bullish signal is routed toward it, and the reviewer can read the brief, check what it flagged and decide whether the next step is worth taking.
 
-The chart view shows where the journey starts. In the example, an AAPL daily chart carries historical markers from the Paper Trade EMA Cross indicator along with two indicator lines that help describe the trend. Looking at those marks in price context helps a person study a setup rather than treat a lone signal as a complete decision.
+![A configured TradingGoose workflow places portfolio context and AI analysis before human review, with order and decline paths.](./studio-workflow-canvas.png)
 
-![An AAPL daily chart in TradingGoose, with historical signal markers and two indicator lines.](./market-signal-view.png)
+*The saved plan in TradingGoose Studio. The signal and portfolio context feed Market Analyst, Human Review pauses for a decision, and the plan splits toward either a proposed paper order or a decline.*
 
-*An AAPL daily chart in TradingGoose. Price history and historical signal markers can be considered together; the markers show past signals, not live alerts.*
+## The brief that led to a pause
 
-Seeing marked moments in price history is different from having Studio watch for one. In Monitor, a person chooses which indicator to watch and which workflow should receive a qualifying signal and its market context. The chart is where a signal can be studied in context; Monitor is where the watching turns into a handoff to the selected flow.
+We used the February chart facts in a separate review-only exercise in TradingGoose Studio, with no ability to send orders. We told it the holdings were unknown. No account balance was supplied.
 
-## Asking Copilot about the plan
+The AI brief focused on what the chart could not answer. It asked us to verify the selected paper account's current AAPL position, its limits and the applicable exposure policy before considering another paper share, and said that lacking that context could justify declining now.
 
-You can ask Studio's Copilot to explain the plan on the canvas. Copilot is a workspace assistant in the sidebar that can read the saved process and explain it in plain language.
+We declined. We submitted this reason.
 
-Asked about the saved workflow, Copilot explained how the signal, portfolio context and Market Analyst lead to Human Review, then described the order and decline alternatives that follow. It also pointed out that the account selections were still empty, flagging something that still needed attention.
+> Decline: verify AAPL exposure before adding another share.
 
-![Studio Copilot explains the saved Signal to Paper Trade workflow beside its visual canvas.](./studio-copilot-workflow.png)
+The run finished on the declining path, and we found the same reason afterwards in **Records → Logs**.
 
-*Studio Copilot explains the saved workflow beside its canvas, including the review and decline routes and the still-empty account selections.*
+## What approval would request
 
-Copilot is separate from Market Analyst, the AI stage inside the workflow that is intended to prepare analysis for Human Review. Copilot helps a person understand the design and notice what still needs attention, which makes the plan less opaque while leaving the actual analysis to the configured workflow.
+With a connected paper account selected, approving a bullish signal lets the saved workflow attempt a **market** buy of **one AAPL share**, valid for the **day**. A market order asks for the price available at execution, so there is no guaranteed price. If the order is still unfilled when the trading session ends, it expires. We chose one share as the example size for this workflow, not as advice.
 
-## Where judgment and paper trading fit
+![TradingGoose's saved order proposal shows a market buy of one AAPL share for the day, with no broker account selected.](./aapl-paper-order-proposal.png)
 
-The canvas makes the person's role visible. Market Analyst is arranged to consider the signal and market information alongside portfolio context, then prepare material for Human Review. Human Review is where a person can examine the signal and that analysis, then approve the next step or decline it. The decline route records the decision without placing an order, so a reviewer's choice shapes what follows instead of disappearing into a process.
+*The saved proposal for a market buy of one AAPL share for the day. No broker account is selected yet.*
 
-If a reviewed idea does continue toward a paper order, the paper environment keeps it simulated: orders are not sent to a live exchange, and fills are simulated against market prices. That gives a person a way to explore a next move without risking real money, while understanding that simulation does not capture live execution conditions such as market impact and is not a forecast of performance.
+Approval and a submission attempt do not guarantee shares will fill. Paper trading simulates fills against market prices, and the February price on the chart is not a fill price.
 
-Studio's Records area, with its Orders, Logs and Stats views, is where the journey can be revisited. Recorded orders can be inspected for their submitted details and status, and workflow logs show related activity.
+## Before the next Apple signal
 
-## See it in TradingGoose
+Once a paper submission exists, **Records → Orders** and **Order Detail** are where you can see whether it actually filled in the paper account. The shares requested sit beside the shares filled, along with the status, fill price and time. A submission record or a completed workflow is not proof of a fill. The filled quantity tells you what happened.
 
-The moment after a signal becomes clearer when the path from context and analysis through human judgment to a paper next move is visible in one place. TradingGoose Studio brings the chart, the workflow canvas, the workspace assistant and the review-and-paper journey into a single workspace you can explore.
+Then check current holdings before the next signal. A filled order answers what that submission did, while current holdings answer what you still own when the next Apple arrow appears, and whether another share would start a position or add to one. You can build the same response in TradingGoose. Choose the signal to watch, have the AI brief check it against your paper holdings, and keep the decision with you before a proposed paper order.
 
 [Explore TradingGoose](https://www.tradinggoose.ai/en)
