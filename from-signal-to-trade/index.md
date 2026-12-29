@@ -2,7 +2,7 @@
 title: "From Signal to Trade: How We Built an AI Trading Workflow in TradingGoose"
 description: "Follow an AAPL opening-range breakout through same-time volume and an AI Buy/Skip workflow in TradingGoose Studio that can place a one-share market order or skip it."
 date: "2026-12-29"
-image: "studio-decision-fork-focus.png"
+image: "studio-dec18-breakout-focus.png"
 published: false
 tags:
   - trading
@@ -16,17 +16,17 @@ authors:
 
 ## When a breakout passes both checks
 
-While you are away from the screen, TradingGoose Studio can do more than mark a chart. It can carry a qualifying opening-range breakout through its price and volume checks and hand the result to an AI step that decides Buy or Skip.
+![TradingGoose Studio dashboard shows the 18 December 2026 AAPL opening-range breakout on the chart above the AAPL Breakout Timing workflow.](./studio-dashboard-complete-workflow.png)
+
+*The TradingGoose Studio dashboard for 18 December 2026. The green arrow on the chart marks the breakout above the AAPL Breakout Timing workflow.*
+
+The marked 18 December bar sits on the chart above. In the workflow pane below, Opening Range Signal sits at the bottom left, where an enabled Monitor hands future breakouts into the workflow. From there, TradingGoose Studio checks the setup and asks the AI to decide Buy or Skip while you are away.
 
 At 10:20 New York time on 18 December 2026, the five-minute bar timestamped 10:15 had just closed at $333.27, one cent below its $333.28 high and above the $332.82 opening-range high. Volume for that slot was 1.47 times its ten-session average, so the AAPL Opening 30m Breakout indicator placed its historical breakout marker on that bar.
 
 The indicator first sets the opening range from the first 30 minutes of the trading session and marks its high. It then waits for the first five-minute candle to close above that high.
 
 Price alone is not enough. That same five-minute candle's volume must also be above the average volume for the same five-minute slot over the prior ten sessions. The comparison stays at the same time of day so a busy open is not measured against a quiet afternoon.
-
-![TradingGoose Studio's 18 December 2026 AAPL chart shows the opening-range breakout marker on the 10:15 five-minute bar.](./studio-dec18-breakout-focus.png)
-
-*The 18 December 2026 breakout marker on the 10:15 five-minute bar.*
 
 ## When price clears but volume fails
 
@@ -38,7 +38,16 @@ Three sessions later, on 23 December, the chart showed the 14:30 bar closing at 
 
 ## From portfolio context to an order
 
-An enabled Monitor watches for the signal with the AAPL Opening 30m Breakout indicator attached to the deployed AAPL Breakout Timing workflow. The draft below leaves Monitor status off, and new monitors start paused.
+![TradingGoose Studio's AAPL Breakout Timing canvas shows seven connected blocks from Opening Range Signal through Portfolio Detail, AI Timing Review, Buy or Skip, Buy AAPL and Order Detail or Skip.](./studio-workflow-complete-canvas.png)
+
+*The complete AAPL Breakout Timing canvas.*
+
+The complete canvas has seven connected blocks. Opening Range Signal receives the chart trigger, Portfolio Detail adds account context, AI Timing Review returns the verdict, and Buy or Skip reads it.
+
+- On **Buy**, the route goes through Buy AAPL and then Order Detail.
+- On **Skip**, the workflow ends at the Skip block without an order.
+
+The draft Monitor below has the AAPL Opening 30m Breakout indicator selected, the Workflow Target still blank, and Monitor status off. Deploy AAPL Breakout Timing, choose it as the Workflow Target, and enable Monitor to watch for the next breakout.
 
 ![TradingGoose Studio's Create Monitor panel shows Indicator trigger source, Yahoo Finance, AAPL/USD and a 5m interval.](./studio-monitor-draft-focus.png)
 
@@ -52,17 +61,21 @@ Once a trigger passes, the flow reaches Portfolio Detail, which can supply accou
 
 Portfolio Detail and Buy AAPL both need a selected connected account, and both fields are blank in the pictures here. Choosing the same connected account in both lets the holdings reviewed reflect the account used for trading.
 
-AI Timing Review can judge how strongly the breakout bar finished alongside the holdings supplied by Portfolio Detail, and return a verdict of Buy or Skip with a short reason. The saved prompt weighs a close near the bar high and stronger-than-usual volume together. A near-high finish and strong volume favor Buy, while mixed timing favors Skip.
+AI Timing Review weighs the bar's close near its high and its volume alongside the holdings from Portfolio Detail, then returns Buy or Skip with a short reason. A near-high finish and strong volume favor Buy, while mixed timing favors Skip.
 
-![TradingGoose Studio's AI Timing Review inspector shows its system prompt for the first completed AAPL five-minute close above the opening high and a user prompt containing the Portfolio Detail reference.](./studio-agent-holdings-input.png)
+![TradingGoose Studio's AI Timing Review inspector shows the prompt with a Portfolio Detail reference.](./studio-agent-holdings-input.png)
 
-*The AI Timing Review prompt includes the Portfolio Detail reference, so the review can weigh the bar's finish alongside holdings.*
+*The AI Timing Review prompt includes the Portfolio Detail reference.*
 
-A Buy or Skip condition reads that verdict. A Buy verdict can route automatically to Buy AAPL and Order Detail, so the saved workflow can place a one-share market order and check its status without a click. Buy AAPL needs a selected account whose environment is simulated or live. Any other verdict follows the lower branch to Skip without placing an order.
+A Buy or Skip condition reads that verdict. On Buy, the workflow routes to Buy AAPL and Order Detail, so it can place a one-share market order and check its status without a click. Buy AAPL needs a selected account whose environment is simulated or live. Any other verdict goes to Skip without placing an order.
+
+![TradingGoose Studio's Buy or Skip condition shows a visible Buy test on its If line, a route to Buy AAPL, and an Else route to Skip.](./studio-decision-fork-focus.png)
+
+*A Buy verdict takes the branch toward Buy AAPL, while any other verdict goes to Skip.*
 
 ![TradingGoose Studio's Buy AAPL block and inspector show Alpaca, Buy, AAPL/USD, quantity 1, market, DAY.](./studio-one-share-inspector-focus.png)
 
-*Buy AAPL is set to buy one AAPL share at market for the day.*
+*Buy AAPL is set for a one-share AAPL market order with DAY time in force.*
 
 ## The replay verdict
 
