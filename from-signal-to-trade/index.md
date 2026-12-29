@@ -1,8 +1,8 @@
 ---
 title: "From Signal to Trade: How We Built an AI Trading Workflow in TradingGoose"
-description: "See how we built an AI trading workflow in TradingGoose that adds a holdings check and an AI brief before you approve or decline a one-share trade."
-date: "2026-12-22"
-image: "studio-workflow-canvas.png"
+description: "Follow an AAPL opening-range breakout through same-time volume and an AI Buy/Skip workflow in TradingGoose Studio that can place a one-share market order or skip it."
+date: "2026-12-29"
+image: "studio-decision-fork-focus.png"
 published: false
 tags:
   - trading
@@ -14,58 +14,64 @@ authors:
     x: "BruzWJ"
 ---
 
-## When the same alert appears again
+## When a breakout passes both checks
 
-By 24 February 2026, Apple had rebounded $11.56 over three sessions, from $260.58 on 19 February to $272.14 on 24 February. On that day, TradingGoose Studio's daily chart with Yahoo Finance prices marked the 9-day exponential moving average crossing above the 21-day exponential moving average, a late alert after the rebound. The indicator labels that a bullish cross. Would we add a share after that run?
+While you are away from the screen, TradingGoose Studio can do more than mark a chart. It can carry a qualifying opening-range breakout through its price and volume checks and hand the result to an AI step that decides Buy or Skip.
 
-The chart had marked the same cross earlier in the month. On 3 February, the close was $269.48, and three trading days later, on 6 February, it was $278.12. Whether the 24 February alert meant a first share or another one depended on what the account already held, and the chart cannot tell us.
+At 10:20 New York time on 18 December 2026, the five-minute bar timestamped 10:15 had just closed at $333.27, one cent below its $333.28 high and above the $332.82 opening-range high. Volume for that slot was 1.47 times its ten-session average, so the AAPL Opening 30m Breakout indicator placed its historical breakout marker on that bar.
 
-That question is what we built a TradingGoose workflow around. With a connected account, configure and enable [Monitor](https://docs.tradinggoose.ai/en/triggers/indicator) with the AAPL EMA Cross indicator and the deployed workflow as its target, so future alerts receive the same check.
+The indicator first sets the opening range from the first 30 minutes of the trading session and marks its high. It then waits for the first five-minute candle to close above that high.
 
-![TradingGoose's daily AAPL chart labels 3 February 2026 and 24 February 2026, with bullish-cross markers and fast and slow EMA lines.](./market-signal-view.png)
+Price alone is not enough. That same five-minute candle's volume must also be above the average volume for the same five-minute slot over the prior ten sessions. The comparison stays at the same time of day so a busy open is not measured against a quiet afternoon.
 
-*TradingGoose Studio's daily AAPL chart with the 24 February 2026 crosshair selected at the second labeled bullish cross. The 3 February 2026 crossing is also marked.*
+![TradingGoose Studio's 18 December 2026 AAPL chart shows the opening-range breakout marker on the 10:15 five-minute bar.](./studio-dec18-breakout-focus.png)
 
-## Building the check in TradingGoose
+*The 18 December 2026 breakout marker on the 10:15 five-minute bar.*
 
-In TradingGoose Studio's visual workflow editor, the alert from the chart's AAPL EMA Cross indicator and the Portfolio Detail block feed an AI step called Market Analyst. Choose the same account in Portfolio Detail and Buy AAPL so the brief reflects those holdings. We asked Market Analyst to check the setup against portfolio exposure and flag reasons to reconsider before preparing a brief for [Human Review](https://docs.tradinggoose.ai/en/blocks/human_in_the_loop), where the reviewer decides whether the next step is worth taking before any order is attempted. We did not give it account limits or an exposure policy.
+## When price clears but volume fails
 
-We placed Human Review and the Approval Gate before the order. The gate is designed so only an approved bullish alert is routed toward Buy AAPL. Any other decision follows the decline path to Rejected - No Order.
+Three sessions later, on 23 December, the chart showed the 14:30 bar closing at $343.02 above the $342.96 opening-range high. Volume for that slot was only 0.43 times its ten-session average. The chart showed no indicator trigger for this bar. Checking only the first five-minute close above the opening-range high is our choice, so weak volume on that first breakout ends the search for that session.
 
-![A configured TradingGoose workflow places portfolio context and AI analysis before human review, with branches to Buy AAPL or Rejected - No Order, and the Portfolio Detail and Buy AAPL Broker Account fields are blank.](./studio-workflow-canvas.png)
+![TradingGoose Studio's 23 December 2026 volume pane and selected 14:30 bar readout show the $343.02 close against a $342.96 opening-range high and same-slot volume at 0.43 times the prior ten-session average.](./studio-dec23-volume-focus.png)
 
-*The saved Signal to Trade workflow in TradingGoose Studio. The alert and portfolio context feed Market Analyst, Human Review pauses for a decision, and the plan splits toward Buy AAPL or a decline.*
+*The 23 December 2026 14:30 bar cleared the $342.96 opening-range high, but same-slot volume was 0.43× its ten-session average.*
 
-## The brief that led to a pause
+## From portfolio context to an order
 
-In December, we ran a separate review in TradingGoose Studio using the February chart facts through 24 February. It had no broker step, and no holdings or account limits were supplied.
+An enabled Monitor watches for the signal with the AAPL Opening 30m Breakout indicator attached to the deployed AAPL Breakout Timing workflow. The draft below leaves Monitor status off, and new monitors start paused.
 
-The AI brief asked us to verify the selected account's current AAPL position, its limits and the applicable exposure policy before considering another share, and said that lacking that context could justify declining now.
+![TradingGoose Studio's Create Monitor panel shows Indicator trigger source, Yahoo Finance, AAPL/USD and a 5m interval.](./studio-monitor-draft-focus.png)
 
-We declined, submitting this reason.
+*The Monitor draft for AAPL/USD on a 5m interval.*
 
-> Decline: verify AAPL exposure before adding another share.
+Once a trigger passes, the flow reaches Portfolio Detail, which can supply account context and holdings to the AI when a connected account is selected.
 
-The run finished on the declining path, and the reason was preserved in the final output. For your own runs, you can find it in [Records → Logs](https://docs.tradinggoose.ai/en/execution/logging).
+![TradingGoose Studio's workflow close-up shows Portfolio Detail feeding AI Timing Review.](./native-portfolio-ai-decision.png)
 
-![Replay output labeled Declined - No Order shows the reason to verify AAPL exposure before adding another share and the decision declined.](./aapl-review-decline.png)
+*Portfolio Detail feeds AI Timing Review.*
 
-*The replay's final output records the declined decision and the reason submitted at review.*
+Portfolio Detail and Buy AAPL both need a selected connected account, and both fields are blank in the pictures here. Choosing the same connected account in both lets the holdings reviewed reflect the account used for trading.
 
-Apple closed at $264.18 on 27 February, three trading days after the alert. Those later candles are hindsight and were not part of what we supplied.
+AI Timing Review can judge how strongly the breakout bar finished alongside the holdings supplied by Portfolio Detail, and return a verdict of Buy or Skip with a short reason. The saved prompt weighs a close near the bar high and stronger-than-usual volume together. A near-high finish and strong volume favor Buy, while mixed timing favors Skip.
 
-## What approval would request
+![TradingGoose Studio's AI Timing Review inspector shows its system prompt for the first completed AAPL five-minute close above the opening high and a user prompt containing the Portfolio Detail reference.](./studio-agent-holdings-input.png)
 
-With the same account selected in Buy AAPL, approving a bullish alert lets the workflow attempt a market buy of one AAPL share, valid for the day. The account's environment determines whether an order is simulated or live. We chose one share as the example size.
+*The AI Timing Review prompt includes the Portfolio Detail reference, so the review can weigh the bar's finish alongside holdings.*
 
-![TradingGoose's saved Buy AAPL proposal shows a market buy of one AAPL share for the day, with no broker account selected.](./aapl-order-proposal.png)
+A Buy or Skip condition reads that verdict. A Buy verdict can route automatically to Buy AAPL and Order Detail, so the saved workflow can place a one-share market order and check its status without a click. Buy AAPL needs a selected account whose environment is simulated or live. Any other verdict follows the lower branch to Skip without placing an order.
 
-*The saved Buy AAPL proposal for one AAPL share at market for the day. The broker account is blank.*
+![TradingGoose Studio's Buy AAPL block and inspector show Alpaca, Buy, AAPL/USD, quantity 1, market, DAY.](./studio-one-share-inspector-focus.png)
 
-## Before the next Apple alert
+*Buy AAPL is set to buy one AAPL share at market for the day.*
 
-After a submission, **Records → Orders** is where to find the order, and the workflow's **Order Detail** step fetches the latest broker status and filled quantity. Compare the shares requested with the shares filled, along with the fill price and time. Fill price can vary, so recheck open orders. Then check current holdings before the next alert. A fill answers what that order did, while holdings answer what you still own and whether another share would start a position or add to one.
+## The replay verdict
 
-You can build the same flow in TradingGoose. Choose the alert to watch, have the AI brief check your holdings, and keep the decision with you before an order.
+On 28 December, we ran a market-only replay of the 18 December session, without portfolio holdings. The replay was evaluated as of 10:20 New York time, when the 10:15 bar had closed. The AI returned Buy with this rationale:
 
-[Explore TradingGoose](https://www.tradinggoose.ai/en)
+> Strong participation, near-high finish, and clear breakout above the opening range support buy.
+
+Quantity was preset to one AAPL share, and no order was submitted.
+
+## Build yours
+
+Start with one defined chart condition, portfolio context and an explicit Buy or Skip branch. Build yours in [TradingGoose Studio](https://www.tradinggoose.ai/en).
