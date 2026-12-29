@@ -10,7 +10,7 @@ tags:
   - market-data
   - open-source
 authors:
-  - github: "BWJ2310"
+  - github: "Bruzzz"
     name: "Bruzzz"
     x: "BruzWJ"
 ---

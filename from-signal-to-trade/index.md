@@ -9,7 +9,7 @@ tags:
   - ai
   - product
 authors:
-  - github: "BWJ2310"
+  - github: "Bruzzz"
     name: "Bruzzz"
     x: "BruzWJ"
 ---
